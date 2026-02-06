@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق تذكير الواجبات الدراسية</title>
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d6efd">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        /* شاشة تسجيل الدخول */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: #4a00e0;
+            margin-bottom: 30px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-option {
+            flex: 1;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .role-option:hover {
+            border-color: #8e2de2;
+        }
+
+        .role-option.selected {
+            border-color: #4a00e0;
+            background-color: #f0e6ff;
+        }
+
+        .role-option i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #4a00e0;
+        }
+
+        /* قسم الطالب */
+        .student-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        /* قسم المدرس */
+        .teacher-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #fff5f5;
+            border-radius: 10px;
+            border: 1px solid #ffcccc;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #8e2de2;
+            outline: none;
+        }
+
+        /* اختيارات الصفوف */
+        .grade-section {
+            margin-top: 15px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: #4a00e0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grade-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .grade-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .grade-option {
+            padding: 15px 10px;
+            text-align: center;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .grade-option:hover {
+            border-color: #4a00e0;
+            background-color: #f0e6ff;
+        }
+
+        .grade-option.selected {
+            border-color: #4a00e0;
+            background-color: #e6d9ff;
+            color: #4a00e0;
+            font-weight: bold;
+        }
+
+        /* الأزرار */
+        .btn {
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #00b09b, #96c93d);
+        }
+
+        /* واجهة التطبيق الرئيسية */
+        #appScreen {
+            display: none;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .user-role {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .user-grade {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* أقسام التطبيق */
+        .section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+
+        .section-title {
+            color: #4a00e0;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* قائمة الواجبات */
+        #homeworkList {
+            list-style-type: none;
+            margin-top: 10px;
+        }
+
+        .homework-item {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #8e2de2;
+            transition: transform 0.2s;
+        }
+
+        .homework-item:hover {
+            transform: translateX(5px);
+        }
+
+        .homework-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .homework-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #4a00e0;
+        }
+
+        .homework-course {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .homework-due {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .homework-desc {
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .homework-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .delete-btn {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .delete-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* قسم إضافة واجب */
+        #addHomeworkSection {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border 0.3s;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            border-color: #8e2de2;
+            outline: none;
+        }
+
+        /* التذكيرات */
+        .reminder-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .reminder-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reminder-active {
+            color: #00b894;
+            font-weight: 600;
+        }
+
+        .reminder-inactive {
+            color: #ff4757;
+            font-weight: 600;
+        }
+
+        #nextReminder {
+            font-weight: 700;
+            color: #4a00e0;
+        }
+
+        /* الإشعارات */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            max-width: 350px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .close-notification {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* حالة فارغة */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        /* PWA زر التثبيت */
+        .pwa-install-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(to right, #4a00e0, #8e2de2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pwa-success {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1001;
+            text-align: center;
+            max-width: 300px;
+            display: none;
+        }
+
+        /* صوت */
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+            border: 1px solid #d0e7ff;
+        }
+
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .sound-toggle input {
+            width: auto;
+        }
+
+        .sound-icon {
+            font-size: 1.2rem;
+            color: #4a00e0;
+        }
+
+        .test-sound-btn {
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .test-sound-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* نافذة كلمة المرور */
+        .password-dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        .password-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .role-selector {
+                flex-direction: column;
+            }
+            
+            .homework-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .sound-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> تطبيق تذكير الواجبات الدراسية</h1>
+            <p>سجل دخولك كمدرس أو طالب للبدء</p>
+        </header>
+        
+        <div class="content">
+            <div class="login-container">
+                <div class="login-box">
+                    <h2><i class="fas fa-user-lock"></i> تسجيل الدخول</h2>
+                    
+                    <div class="role-selector">
+                        <div class="role-option" id="studentOption" onclick="selectRole('student')">
+                            <i class="fas fa-user-graduate"></i>
+                            <h3>طالب</h3>
+                            <p>عرض الواجبات واستلام التذكيرات</p>
+                        </div>
+                        
+                        <div class="role-option" id="teacherOption" onclick="selectRole('teacher')">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <h3>مدرس</h3>
+                            <p>إضافة وإدارة الواجبات</p>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم معلومات الطالب -->
+                    <div id="studentSection" class="student-section">
+                        <div class="form-group">
+                            <label for="studentName"><i class="fas fa-user"></i> اسم الطالب</label>
+                            <input type="text" id="studentName" placeholder="أدخل اسمك">
+                        </div>
+                        
+                        <div class="grade-section">
+                            <div class="section-title">
+                                <i class="fas fa-graduation-cap"></i>
+                                اختر الصف الدراسي
+                            </div>
+                            
+                            <div class="grade-options">
+                                <div class="grade-option" onclick="selectGrade('first')">الصف الأول</div>
+                                <div class="grade-option" onclick="selectGrade('second')">الصف الثاني</div>
+                                <div class="grade-option" onclick="selectGrade('third')">الصف الثالث</div>
+                                <div class="grade-option" onclick="selectGrade('fourth')">الصف الرابع</div>
+                                <div class="grade-option" onclick="selectGrade('fifth')">الصف الخامس</div>
+                                <div class="grade-option" onclick="selectGrade('sixth')">الصف السادس</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم معلومات المدرس -->
+                    <div id="teacherSection" class="teacher-section">
+                        <div class="form-group">
+                            <label for="teacherName"><i class="fas fa-user-tie"></i> اسم المدرس</label>
+                            <input type="text" id="teacherName" placeholder="أدخل اسم المدرس">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="teacherSubject"><i class="fas fa-book"></i> المادة الدراسية</label>
+                            <select id="teacherSubject">
+                                <option value="">اختر المادة</option>
+                                <option value="الرياضيات">الرياضيات</option>
+                                <option value="اللغة العربية">اللغة العربية</option>
+                                <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                                <option value="العلوم">العلوم</option>
+                                <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+                                <option value="التربية الإسلامية">التربية الإسلامية</option>
+                                <option value="الحاسب الآلي">الحاسب الآلي</option>
+                            </select>
+                        </div>
+                        
+                        <!-- رسالة للمعلم -->
+                        <div style="margin-top: 15px; padding: 10px; background: #f0f8ff; border-radius: 8px; border: 1px solid #d0e7ff;">
+                            <p style="color: #4a00e0; font-size: 0.9rem; margin: 0;">
+                                <i class="fas fa-info-circle"></i> ستطلب منك كلمة المرور بعد الضغط على تسجيل الدخول
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="login()">
+                        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- التطبيق الرئيسي -->
+    <div id="appScreen" class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1><i class="fas fa-graduation-cap"></i> تطبيق تذكير الواجبات</h1>
+                    <p>تطبيق يساعدك على تذكر واجباتك كل ساعة</p>
+                </div>
+                
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-name" id="currentUsername">مستخدم</div>
+                        <div class="user-role" id="currentRole">طالب</div>
+                    </div>
+                    <div class="user-grade" id="currentGrade" style="display: none;"></div>
+                    <button class="btn" onclick="logout()" style="padding: 8px 15px; font-size: 0.9rem;">
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- قسم إضافة واجب جديد (للمدرس فقط) -->
+            <div id="addHomeworkSection" class="section">
+                <h2 class="section-title"><i class="fas fa-plus-circle"></i> إضافة واجب جديد</h2>
+                <form id="homeworkForm">
+                    <div class="form-group">
+                        <label for="homeworkTitle">عنوان الواجب</label>
+                        <input type="text" id="homeworkTitle" placeholder="أدخل عنوان الواجب" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homeworkCourse">المادة الدراسية</label>
+                        <select id="homeworkCourse" required>
+                            <option value="">اختر المادة</option>
+                            <option value="الرياضيات">الرياضيات</option>
+                            <option value="اللغة العربية">اللغة العربية</option>
+                            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                            <option value="العلوم">العلوم</option>
+                            <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
+                            <option value="التربية الإسلامية">التربية الإسلامية</option>
+                            <option value="الحاسب الآلي">الحاسب الآلي</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homeworkDue">موعد التسليم</label>
+                        <input type="datetime-local" id="homeworkDue" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="homeworkDescription">تفاصيل الواجب</label>
+                        <textarea id="homeworkDescription" placeholder="أدخل تفاصيل الواجب (اختياري)"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>الصفوف المستهدفة</label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;">
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="first" checked>
+                                <span>الصف الأول</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="second" checked>
+                                <span>الصف الثاني</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="third" checked>
+                                <span>الصف الثالث</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="fourth" checked>
+                                <span>الصف الرابع</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="fifth" checked>
+                                <span>الصف الخامس</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" class="target-grade" value="sixth" checked>
+                                <span>الصف السادس</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> حفظ الواجب
+                    </button>
+                </form>
+            </div>
+
+            <!-- قسم قائمة الواجبات -->
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-tasks"></i> قائمة الواجبات</h2>
+                <div id="homeworkCount" style="margin-bottom: 10px;"></div>
+                <ul id="homeworkList"></ul>
+            </div>
+
+            <!-- قسم التذكير والصوت -->
+            <div class="section">
+                <h2 class="section-title"><i class="fas fa-bell"></i> إعدادات التذكير</h2>
+                <p>سيتم تذكيرك بجميع الواجبات القادمة كل ساعة حتى موعد تسليمها.</p>
+                
+                <div class="reminder-status">
+                    <div class="reminder-info">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            حالة التذكير: 
+                            <span id="reminderState" class="reminder-active">نشط</span>
+                        </div>
+                    </div>
+                    <div>
+                        التذكير القادم: <span id="nextReminder">--:--</span>
+                    </div>
+                </div>
+                
+                <!-- عناصر التحكم في الصوت -->
+                <div class="sound-controls">
+                    <div class="sound-toggle">
+                        <i class="fas fa-volume-up sound-icon"></i>
+                        <div>
+                            <div style="font-weight: 600; color: #4a00e0;">تشغيل صوت التذكير</div>
+                            <div style="font-size: 0.85rem; color: #666;">سيصدر صوت عند ظهور التذكيرات</div>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 5px;">
+                            <input type="checkbox" id="soundToggle" checked>
+                            <span>تشغيل</span>
+                        </label>
+                    </div>
+                    
+                    <button class="test-sound-btn" onclick="playTestSound()">
+                        <i class="fas fa-play"></i> تجربة الصوت
+                    </button>
+                </div>
+                
+                <button id="toggleReminder" class="btn btn-secondary" style="margin-top: 15px;">
+                    <i class="fas fa-bell-slash"></i> إيقاف التذكير
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار التذكير -->
+    <div class="notification" id="reminderNotification">
+        <div class="notification-header">
+            <div class="notification-title">
+                <i class="fas fa-bell"></i> تذكير بالواجبات
+            </div>
+            <button class="close-notification" id="closeNotification">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="notificationContent">لديك واجبات تحتاج إلى إنهائها!</div>
+    </div>
+
+    <!-- زر تثبيت PWA -->
+    <button id="pwaInstallBtn" class="pwa-install-btn">
+        <i class="fas fa-download"></i> تثبيت التطبيق
+    </button>
+
+    <!-- رسالة تثبيت ناجح -->
+    <div id="pwaSuccess" class="pwa-success">
+        <i class="fas fa-check-circle" style="font-size: 4rem; color: #00b894;"></i>
+        <h3 style="margin: 20px 0;">تم التثبيت بنجاح! 🎉</h3>
+        <p>يمكنك الآن استخدام التطبيق بدون إنترنت</p>
+        <button onclick="closePwaSuccess()" 
+                style="margin-top: 20px; 
+                       background: #4a00e0; 
+                       color: white; 
+                       border: none; 
+                       padding: 10px 20px; 
+                       border-radius: 8px; 
+                       cursor: pointer;">
+            تم
+        </button>
+    </div>
+
+    <!-- نافذة كلمة المرور للمعلم -->
+    <div id="passwordDialog" class="password-dialog">
+        <div class="password-box">
+            <h3 style="color: #4a00e0; margin-bottom: 20px;">
+                <i class="fas fa-lock"></i> كلمة المرور للمعلمين
+            </h3>
+            <p style="margin-bottom: 15px; color: #666;">
+                أدخل كلمة المرور للمعلمين للدخول:
+            </p>
+            <input type="password" id="passwordInput" 
+                   placeholder="أدخل كلمة المرور 1212"
+                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; font-size: 1.1rem; text-align: center; letter-spacing: 3px;">
+            <div id="passwordError" style="color: #ff4757; margin-bottom: 15px; display: none;">
+                <i class="fas fa-exclamation-circle"></i> كلمة المرور غير صحيحة
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="submitPassword()" 
+                        style="flex: 1; background: #4a00e0; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                    <i class="fas fa-check"></i> تأكيد
+                </button>
+                <button onclick="cancelPassword()" 
+                        style="flex: 1; background: #ddd; color: #333; border: none; padding: 12px; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-times"></i> إلغاء
+                </button>
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 8px;">
+                <p style="color: #666; font-size: 0.9rem; margin: 0;">
+                    <i class="fas fa-info-circle"></i> كلمة المرور: <strong>1212</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ متغيرات النظام ============
+        let currentUser = null;
+        let currentRole = null;
+        let homeworks = [];
+        let reminderInterval;
+        let isReminderActive = true;
+        let selectedRole = 'student';
+        let selectedGrade = null;
+        let soundEnabled = true;
+        let audioContext;
+        let oscillator;
+        let deferredPrompt;
+        
+        // كلمة مرور المعلم الثابتة
+        const TEACHER_PASSWORD = '1212';
+
+        // ============ نظام تسجيل الدخول ============
+        function selectRole(role) {
+            selectedRole = role;
+            
+            // تحديث التحديد البصري
+            document.getElementById('studentOption').classList.remove('selected');
+            document.getElementById('teacherOption').classList.remove('selected');
+            document.getElementById(role + 'Option').classList.add('selected');
+            
+            // إظهار/إخفاء الأقسام المناسبة
+            if (role === 'student') {
+                document.getElementById('studentSection').style.display = 'block';
+                document.getElementById('teacherSection').style.display = 'none';
+                resetGradeSelection();
+            } else {
+                document.getElementById('studentSection').style.display = 'none';
+                document.getElementById('teacherSection').style.display = 'block';
+            }
+        }
+
+        function selectGrade(grade) {
+            selectedGrade = grade;
+            
+            // تحديث التحديد البصري
+            const gradeOptions = document.querySelectorAll('.grade-option');
+            gradeOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            event.target.classList.add('selected');
+        }
+
+        function resetGradeSelection() {
+            const gradeOptions = document.querySelectorAll('.grade-option');
+            gradeOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            selectedGrade = null;
+        }
+
+        function login() {
+            if (!selectedRole) {
+                alert('الرجاء اختيار دور (طالب أو مدرس)');
+                return;
+            }
+            
+            if (selectedRole === 'student') {
+                // التحقق من بيانات الطالب
+                const studentName = document.getElementById('studentName').value.trim();
+                
+                if (!studentName) {
+                    alert('الرجاء إدخال اسم الطالب');
+                    return;
+                }
+                
+                if (!selectedGrade) {
+                    alert('الرجاء اختيار الصف الدراسي');
+                    return;
+                }
+                
+                // تحويل كود الصف إلى نص
+                const gradeText = getGradeText(selectedGrade);
+                
+                // حفظ بيانات الطالب
+                currentUser = {
+                    name: studentName,
+                    role: 'student',
+                    grade: gradeText,
+                    gradeCode: selectedGrade,
+                    loginTime: new Date().toISOString()
+                };
+                
+                // حفظ بيانات المستخدم
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('userRole', 'student');
+                
+                // إظهار التطبيق
+                showApp();
+                
+            } else {
+                // التحقق من بيانات المدرس
+                const teacherName = document.getElementById('teacherName').value.trim();
+                const teacherSubject = document.getElementById('teacherSubject').value;
+                
+                if (!teacherName) {
+                    alert('الرجاء إدخال اسم المدرس');
+                    return;
+                }
+                
+                if (!teacherSubject) {
+                    alert('الرجاء اختيار المادة الدراسية');
+                    return;
+                }
+                
+                // عرض نافذة كلمة المرور
+                showPasswordDialog(teacherName, teacherSubject);
+            }
+        }
+
+        function showPasswordDialog(teacherName, teacherSubject) {
+            // إظهار نافذة كلمة المرور
+            document.getElementById('passwordDialog').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+            
+            // التركيز على حقل الإدخال
+            setTimeout(() => {
+                document.getElementById('passwordInput').focus();
+            }, 100);
+            
+            // تخزين البيانات المؤقتة
+            window.tempTeacherData = { name: teacherName, subject: teacherSubject };
+        }
+
+        function submitPassword() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (password !== TEACHER_PASSWORD) {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').focus();
+                return;
+            }
+            
+            // حفظ بيانات المدرس
+            currentUser = {
+                name: window.tempTeacherData.name,
+                role: 'teacher',
+                subject: window.tempTeacherData.subject,
+                loginTime: new Date().toISOString()
+            };
+            
+            // حفظ بيانات المستخدم
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('userRole', 'teacher');
+            
+            // إخفاء نافذة كلمة المرور
+            document.getElementById('passwordDialog').style.display = 'none';
+            
+            // إظهار التطبيق
+            showApp();
+        }
+
+        function cancelPassword() {
+            document.getElementById('passwordDialog').style.display = 'none';
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appScreen').style.display = 'block';
+            
+            // تحديث معلومات المستخدم
+            document.getElementById('currentUsername').textContent = currentUser.name;
+            document.getElementById('currentRole').textContent = 
+                currentUser.role === 'teacher' ? '👨‍🏫 مدرس' : '👨‍🎓 طالب';
+            
+            if (currentUser.role === 'student') {
+                document.getElementById('currentGrade').style.display = 'block';
+                document.getElementById('currentGrade').textContent = currentUser.grade;
+                document.getElementById('addHomeworkSection').style.display = 'none';
+            } else {
+                document.getElementById('currentGrade').style.display = 'none';
+                document.getElementById('addHomeworkSection').style.display = 'block';
+            }
+            
+            // تهيئة التطبيق
+            initApp();
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                document.getElementById('appScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('studentName').value = '';
+                document.getElementById('teacherName').value = '';
+                document.getElementById('teacherSubject').value = '';
+                resetGradeSelection();
+                clearInterval(reminderInterval);
+                if (oscillator) oscillator.stop();
+                showNotification('تم تسجيل الخروج بنجاح');
+            }
+        }
+
+        // ============ تحويل كود الصف إلى نص ============
+        function getGradeText(gradeCode) {
+            const grades = {
+                'first': 'الصف الأول',
+                'second': 'الصف الثاني',
+                'third': 'الصف الثالث',
+                'fourth': 'الصف الرابع',
+                'fifth': 'الصف الخامس',
+                'sixth': 'الصف السادس'
+            };
+            return grades[gradeCode] || gradeCode;
+        }
+
+        // ============ تهيئة التطبيق ============
+        function initApp() {
+            // تحميل الإعدادات
+            loadSoundSettings();
+            loadHomeworks();
+            initAudioContext();
+            updateHomeworkList();
+            startHourlyReminder();
+            updateNextReminderTime();
+            
+            // تحديث وقت التذكير القادم كل دقيقة
+            setInterval(updateNextReminderTime, 60000);
+            
+            // تحميل بيانات افتراضية إذا لزم الأمر
+            loadDefaultHomeworks();
+            
+            // إعداد نموذج إضافة الواجب
+            setupHomeworkForm();
+            
+            // PWA
+            setupPWA();
+        }
+
+        // ============ إدارة الصوت ============
+        function initAudioContext() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (error) {
+                console.log('تعذر تهيئة الصوت:', error);
+            }
+        }
+
+        function playReminderSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            try {
+                if (oscillator) oscillator.stop();
+                
+                oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.5);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1.5);
+                
+                setTimeout(() => {
+                    if (!soundEnabled || !audioContext) return;
+                    
+                    const oscillator2 = audioContext.createOscillator();
+                    const gainNode2 = audioContext.createGain();
+                    
+                    oscillator2.connect(gainNode2);
+                    gainNode2.connect(audioContext.destination);
+                    
+                    oscillator2.type = 'sine';
+                    oscillator2.frequency.setValueAtTime(600, audioContext.currentTime);
+                    
+                    gainNode2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                    
+                    oscillator2.start();
+                    oscillator2.stop(audioContext.currentTime + 1);
+                }, 300);
+                
+            } catch (error) {
+                console.log('تعذر تشغيل الصوت:', error);
+            }
+        }
+
+        function playTestSound() {
+            playReminderSound();
+            showNotification('جاري تشغيل صوت الاختبار...');
+        }
+
+        function loadSoundSettings() {
+            const savedSoundSetting = localStorage.getItem('soundEnabled');
+            if (savedSoundSetting !== null) {
+                soundEnabled = savedSoundSetting === 'true';
+                document.getElementById('soundToggle').checked = soundEnabled;
+            }
+            
+            document.getElementById('soundToggle').addEventListener('change', function() {
+                soundEnabled = this.checked;
+                localStorage.setItem('soundEnabled', soundEnabled);
+                showNotification(soundEnabled ? 'تم تفعيل صوت التذكير' : 'تم تعطيل صوت التذكير');
+            });
+        }
+
+        // ============ إدارة الواجبات ============
+        function loadHomeworks() {
+            const savedHomeworks = localStorage.getItem('homeworks');
+            if (savedHomeworks) {
+                homeworks = JSON.parse(savedHomeworks);
+                homeworks.forEach(homework => {
+                    homework.dueDate = new Date(homework.dueDate);
+                });
+            }
+        }
+
+        function saveHomeworks() {
+            localStorage.setItem('homeworks', JSON.stringify(homeworks));
+        }
+
+        function setupHomeworkForm() {
+            if (currentUser.role !== 'teacher') return;
+            
+            document.getElementById('homeworkForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const title = document.getElementById('homeworkTitle').value;
+                const course = document.getElementById('homeworkCourse').value;
+                const due = document.getElementById('homeworkDue').value;
+                const description = document.getElementById('homeworkDescription').value;
+                
+                // جمع الصفوف المختارة
+                const selectedGrades = [];
+                document.querySelectorAll('.target-grade:checked').forEach(cb => {
+                    selectedGrades.push(cb.value);
+                });
+                
+                const dueDate = new Date(due);
+                const now = new Date();
+                
+                if (dueDate <= now) {
+                    alert('يرجى اختيار تاريخ مستقبلي لموعد التسليم');
+                    return;
+                }
+                
+                if (!title || !course || selectedGrades.length === 0) {
+                    alert('يرجى ملء جميع الحقول المطلوبة');
+                    return;
+                }
+                
+                // إنشاء واجب جديد
+                const newHomework = {
+                    id: Date.now(),
+                    title: title,
+                    course: course,
+                    dueDate: dueDate,
+                    description: description,
+                    targetGrades: selectedGrades,
+                    createdAt: new Date(),
+                    addedBy: currentUser.name
+                };
+                
+                // إضافة الواجب إلى القائمة
+                homeworks.push(newHomework);
+                
+                // حفظ وتحديث العرض
+                saveHomeworks();
+                updateHomeworkList();
+                
+                // إعادة تعيين النموذج
+                this.reset();
+                
+                // إظهار رسالة نجاح
+                showNotification(`تم إضافة واجب "${title}" بنجاح`);
+                
+                // تشغيل صوت تأكيد الإضافة
+                if (soundEnabled) {
+                    setTimeout(() => {
+                        playReminderSound();
+                    }, 100);
+                }
+            });
+        }
+
+        function updateHomeworkList() {
+            // فرز الواجبات حسب الأقرب موعداً
+            homeworks.sort((a, b) => a.dueDate - b.dueDate);
+            
+            // عرض عدد الواجبات
+            const count = homeworks.length;
+            document.getElementById('homeworkCount').textContent = `عدد الواجبات: ${count}`;
+            
+            // إذا لم يكن هناك واجبات
+            if (homeworks.length === 0) {
+                document.getElementById('homeworkList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>لا توجد واجبات حالياً</h3>
+                        <p>${currentUser.role === 'teacher' ? 'يمكنك إضافة واجب جديد باستخدام النموذج أعلاه' : 'لم يقم المدرس بإضافة أي واجبات بعد'}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض الواجبات
+            const homeworkList = document.getElementById('homeworkList');
+            homeworkList.innerHTML = '';
+            
+            homeworks.forEach(homework => {
+                const dueDate = new Date(homework.dueDate);
+                const now = new Date();
+                const timeDiff = dueDate - now;
+                const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+                
+                // تحديد لون الحد حسب قرب الموعد
+                let borderColor = '#8e2de2';
+                if (daysDiff <= 1) borderColor = '#ff4757';
+                else if (daysDiff <= 3) borderColor = '#ffa502';
+                
+                // تنسيق التاريخ
+                const formattedDate = dueDate.toLocaleDateString('ar-SA', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // تحقق إذا كان الواجب موجه للطالب
+                let isForCurrentStudent = true;
+                if (currentUser.role === 'student' && homework.targetGrades) {
+                    isForCurrentStudent = homework.targetGrades.includes(currentUser.gradeCode);
+                }
+                
+                // إذا كان الواجب ليس للطالب، لا نعرضه
+                if (currentUser.role === 'student' && !isForCurrentStudent) {
+                    return;
+                }
+                
+                // عرض اسم المدرس
+                const teacherInfo = homework.addedBy ? 
+                    `<div style="font-size: 0.85rem; color: #666; margin-bottom: 5px;">
+                        <i class="fas fa-chalkboard-teacher"></i> أضافها: ${homework.addedBy}
+                    </div>` : '';
+                
+                // عرض الصفوف المستهدفة
+                const targetGradesInfo = homework.targetGrades && homework.targetGrades.length > 0 ?
+                    `<div style="font-size: 0.85rem; color: #666; margin-bottom: 5px;">
+                        <i class="fas fa-users"></i> للصفوف: ${homework.targetGrades.map(g => getGradeText(g)).join(', ')}
+                    </div>` : '';
+                
+                const homeworkItem = document.createElement('li');
+                homeworkItem.className = 'homework-item';
+                homeworkItem.style.borderLeftColor = borderColor;
+                homeworkItem.innerHTML = `
+                    ${teacherInfo}
+                    ${targetGradesInfo}
+                    <div class="homework-header">
+                        <div class="homework-title">${homework.title}</div>
+                        <div class="homework-course">${homework.course}</div>
+                    </div>
+                    <div class="homework-due">
+                        <i class="far fa-calendar-alt"></i> موعد التسليم: ${formattedDate}
+                        <span style="color: ${borderColor}; font-weight: 600; margin-right: 10px;">
+                            (متبقي ${daysDiff} يوم)
+                        </span>
+                    </div>
+                    ${homework.description ? `<div class="homework-desc">${homework.description}</div>` : ''}
+                    <div class="homework-actions">
+                        <button class="delete-btn" onclick="deleteHomework(${homework.id})" ${currentUser.role !== 'teacher' ? 'disabled' : ''}>
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `;
+                
+                homeworkList.appendChild(homeworkItem);
+            });
+        }
+
+        function deleteHomework(id) {
+            if (currentUser.role !== 'teacher') {
+                showNotification('عفواً، فقط المدرس يمكنه حذف الواجبات');
+                return;
+            }
+            
+            // طلب كلمة المرور قبل الحذف
+            showPasswordDialogForDelete(id);
+        }
+
+        function showPasswordDialogForDelete(homeworkId) {
+            // إظهار نافذة كلمة المرور
+            document.getElementById('passwordDialog').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+            
+            // التركيز على حقل الإدخال
+            setTimeout(() => {
+                document.getElementById('passwordInput').focus();
+            }, 100);
+            
+            // تخزين معرف الواجب المؤقت
+            window.tempHomeworkId = homeworkId;
+            
+            // تغيير نص النافذة للحذف
+            const title = document.querySelector('.password-box h3');
+            const message = document.querySelector('.password-box p');
+            title.innerHTML = '<i class="fas fa-trash"></i> تأكيد الحذف';
+            message.textContent = 'أدخل كلمة المرور لتأكيد حذف الواجب:';
+        }
+
+        function processPasswordForDelete(password) {
+            if (password !== TEACHER_PASSWORD) {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').focus();
+                return false;
+            }
+            
+            return true;
+        }
+
+        // تعديل دالة submitPassword للتعامل مع الحذف أيضاً
+        window.submitPassword = function() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (window.tempHomeworkId) {
+                // حالة الحذف
+                if (!processPasswordForDelete(password)) return;
+                
+                // تأكيد الحذف
+                if (confirm('هل أنت متأكد من حذف هذا الواجب؟')) {
+                    homeworks = homeworks.filter(homework => homework.id !== window.tempHomeworkId);
+                    saveHomeworks();
+                    updateHomeworkList();
+                    showNotification('تم حذف الواجب بنجاح');
+                    
+                    if (soundEnabled) {
+                        setTimeout(() => {
+                            if (audioContext) {
+                                const oscillator = audioContext.createOscillator();
+                                const gainNode = audioContext.createGain();
+                                
+                                oscillator.connect(gainNode);
+                                gainNode.connect(audioContext.destination);
+                                
+                                oscillator.type = 'sine';
+                                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                                
+                                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                                
+                                oscillator.start();
+                                oscillator.stop(audioContext.currentTime + 0.5);
+                            }
+                        }, 100);
+                    }
+                }
+                
+                // إعادة تعيين
+                window.tempHomeworkId = null;
+                const title = document.querySelector('.password-box h3');
+                const message = document.querySelector('.password-box p');
+                title.innerHTML = '<i class="fas fa-lock"></i> كلمة المرور للمعلمين';
+                message.textContent = 'أدخل كلمة المرور للمعلمين للدخول:';
+                
+            } else {
+                // حالة تسجيل الدخول
+                if (password !== TEACHER_PASSWORD) {
+                    document.getElementById('passwordError').style.display = 'block';
+                    document.getElementById('passwordInput').focus();
+                    return;
+                }
+                
+                // حفظ بيانات المدرس
+                currentUser = {
+                    name: window.tempTeacherData.name,
+                    role: 'teacher',
+                    subject: window.tempTeacherData.subject,
+                    loginTime: new Date().toISOString()
+                };
+                
+                // حفظ بيانات المستخدم
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('userRole', 'teacher');
+            }
+            
+            // إخفاء نافذة كلمة المرور
+            document.getElementById('passwordDialog').style.display = 'none';
+            
+            // إذا كانت حالة تسجيل الدخول، إظهار التطبيق
+            if (!window.tempHomeworkId) {
+                showApp();
+            }
+        };
+
+        // ============ نظام التذكير ============
+        function startHourlyReminder() {
+            checkAndShowReminders();
+            reminderInterval = setInterval(checkAndShowReminders, 3600000);
+        }
+
+        function checkAndShowReminders() {
+            if (!isReminderActive) return;
+            
+            const now = new Date();
+            const upcomingHomeworks = homeworks.filter(hw => {
+                const dueDate = new Date(hw.dueDate);
+                // تحقق إذا كان الواجب موجه للطالب
+                if (currentUser.role === 'student' && hw.targetGrades) {
+                    return dueDate > now && hw.targetGrades.includes(currentUser.gradeCode);
+                }
+                return dueDate > now;
+            });
+            
+            if (upcomingHomeworks.length > 0) {
+                upcomingHomeworks.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+                
+                let notificationText = `لديك ${upcomingHomeworks.length} واجب تحتاج إلى إنهائها:<br><br>`;
+                
+                upcomingHomeworks.slice(0, 3).forEach((hw, index) => {
+                    const dueDate = new Date(hw.dueDate);
+                    const timeDiff = dueDate - now;
+                    const hoursDiff = Math.floor(timeDiff / (1000 * 60 * 60));
+                    notificationText += `${index + 1}. ${hw.title} (${hw.course}) - متبقي ${hoursDiff} ساعة<br>`;
+                });
+                
+                if (upcomingHomeworks.length > 3) {
+                    notificationText += `و ${upcomingHomeworks.length - 3} واجب آخر`;
+                }
+                
+                document.getElementById('notificationContent').innerHTML = notificationText;
+                document.getElementById('reminderNotification').style.display = 'block';
+                
+                if (soundEnabled) playReminderSound();
+                
+                setTimeout(() => {
+                    document.getElementById('reminderNotification').style.display = 'none';
+                }, 10000);
+            }
+            
+            updateNextReminderTime();
+        }
+
+        function updateNextReminderTime() {
+            if (!isReminderActive) {
+                document.getElementById('nextReminder').textContent = 'متوقف';
+                return;
+            }
+            
+            const now = new Date();
+            const nextHour = new Date(now);
+            nextHour.setHours(nextHour.getHours() + 1);
+            nextHour.setMinutes(0);
+            nextHour.setSeconds(0);
+            
+            const timeDiff = nextHour - now;
+            const minutes = Math.floor(timeDiff / 60000);
+            document.getElementById('nextReminder').textContent = `بعد ${minutes} دقيقة`;
+        }
+
+        document.getElementById('toggleReminder').addEventListener('click', function() {
+            isReminderActive = !isReminderActive;
+            
+            if (isReminderActive) {
+                document.getElementById('reminderState').textContent = 'نشط';
+                document.getElementById('reminderState').className = 'reminder-active';
+                this.innerHTML = '<i class="fas fa-bell-slash"></i> إيقاف التذكير';
+                startHourlyReminder();
+                showNotification('تم تفعيل التذكير كل ساعة');
+            } else {
+                document.getElementById('reminderState').textContent = 'متوقف';
+                document.getElementById('reminderState').className = 'reminder-inactive';
+                this.innerHTML = '<i class="fas fa-bell"></i> تشغيل التذكير';
+                clearInterval(reminderInterval);
+                showNotification('تم إيقاف التذكير');
+            }
+            
+            updateNextReminderTime();
+        });
+
+        document.getElementById('closeNotification').addEventListener('click', function() {
+            document.getElementById('reminderNotification').style.display = 'none';
+        });
+
+        // ============ PWA ============
+        function setupPWA() {
+            // حدث قبل التثبيت
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                document.getElementById('pwaInstallBtn').style.display = 'flex';
+            });
+
+            // حدث التثبيت الناجح
+            window.addEventListener('appinstalled', () => {
+                document.getElementById('pwaInstallBtn').style.display = 'none';
+                document.getElementById('pwaSuccess').style.display = 'block';
+            });
+
+            // تثبيت التطبيق
+            document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        console.log('✅ قبول التثبيت');
+                    }
+                    deferredPrompt = null;
+                }
+            });
+        }
+
+        window.closePwaSuccess = function() {
+            document.getElementById('pwaSuccess').style.display = 'none';
+        };
+
+        // ============ وظائف مساعدة ============
+        function showNotification(message) {
+            const tempNotification = document.createElement('div');
+            tempNotification.className = 'notification';
+            tempNotification.style.backgroundColor = '#4a00e0';
+            tempNotification.style.bottom = '80px';
+            tempNotification.innerHTML = `<div>${message}</div>`;
+            
+            document.body.appendChild(tempNotification);
+            
+            setTimeout(() => {
+                tempNotification.style.display = 'block';
+            }, 10);
+            
+            setTimeout(() => {
+                tempNotification.style.display = 'none';
+                setTimeout(() => {
+                    document.body.removeChild(tempNotification);
+                }, 500);
+            }, 3000);
+        }
+
+        function loadDefaultHomeworks() {
+            const savedHomeworks = localStorage.getItem('homeworks');
+            if (!savedHomeworks && currentUser.role === 'teacher') {
+                const defaultHomeworks = [
+                    {
+                        id: 1,
+                        title: 'حل تمارين الرياضيات',
+                        course: 'الرياضيات',
+                        dueDate: new Date(Date.now() + 86400000 * 2),
+                        description: 'حل التمارين من الصفحة 45 إلى 50',
+                        targetGrades: ['fourth', 'fifth', 'sixth'],
+                        createdAt: new Date(),
+                        addedBy: 'أستاذ أحمد'
+                    },
+                    {
+                        id: 2,
+                        title: 'كتابة موضوع تعبير',
+                        course: 'اللغة العربية',
+                        dueDate: new Date(Date.now() + 86400000 * 5),
+                        description: 'موضوع عن أهمية العلم في حياة الإنسان',
+                        targetGrades: ['fourth', 'fifth', 'sixth'],
+                        createdAt: new Date(),
+                        addedBy: 'أستاذة سارة'
+                    }
+                ];
+                
+                homeworks = defaultHomeworks;
+                saveHomeworks();
+                updateHomeworkList();
+            }
+        }
+
+        // ============ بدء التطبيق ============
+        document.addEventListener('DOMContentLoaded', function() {
+            // محاولة تحميل مستخدم مسجل
+            const savedUser = localStorage.getItem('currentUser');
+            const savedRole = localStorage.getItem('userRole');
+            
+            if (savedUser && savedRole) {
+                currentUser = JSON.parse(savedUser);
+                currentRole = savedRole;
+                showApp();
+            } else {
+                // عرض شاشة تسجيل الدخول
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('appScreen').style.display = 'none';
+                selectRole('student');
+            }
+            
+            // إضافة حدث لإغلاق الإشعار عند النقر خارجيه
+            document.addEventListener('click', function(event) {
+                const notification = document.getElementById('reminderNotification');
+                if (notification.style.display === 'block' && 
+                    !notification.contains(event.target) && 
+                    event.target.id !== 'toggleReminder') {
+                    notification.style.display = 'none';
+                }
+            });
+            
+            // إضافة حدث لزر Enter في نافذة كلمة المرور
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitPassword();
+                }
+            });
+        });
+    </script>
+</body>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</html>
